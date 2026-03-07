@@ -19,7 +19,7 @@ public class UserController {
 
     @GetMapping
     public String list(Model model) {
-        model.addAttribute("users", service.getAll());
+        model.addAttribute("users", service.findAll());
         return "list";
     }
 
@@ -31,13 +31,14 @@ public class UserController {
 
     @PostMapping
     public String create(@ModelAttribute UserRequest request) {
-        service.create(request);
+
+        service.save(request);
         return "redirect:/users";
     }
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable(name = "id") Long id, Model model) {
-        UserDto user = service.getById(id);
+        UserDto user = service.findById(id);
         UserRequest request = new UserRequest();
         request.setUsername(user.getUsername());
         model.addAttribute("user", request);
@@ -47,6 +48,7 @@ public class UserController {
 
     @PostMapping("/{id}")
     public String update(@PathVariable(name = "id") Long id, @ModelAttribute UserRequest request) {
+
         service.update(id, request);
         return "redirect:/users";
     }

@@ -23,36 +23,31 @@ public class UserService {
         this.mapper = mapper;
     }
 
-    public List<UserDto> getAll() {
+    public List<UserDto> findAll() {
         return repository.findAll().stream()
                 .map(mapper::toDto)
                 .collect(Collectors.toList());
     }
 
-    public UserDto getById(Long id) {
-        return repository.findById(id)
-                .map(mapper::toDto)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    public UserDto findById(long id) {
+        return mapper.toDto(repository.findById(id).get());
     }
 
-    @Transactional
-    public UserDto create(UserRequest request) {
-        User user = mapper.toEntity(request);
-        repository.save(user);
-        return mapper.toDto(user);
+    public UserDto save(UserRequest request) {
+        return mapper.toDto(repository.save(mapper.toEntity(request)));
     }
 
-    @Transactional
-    public UserDto update(Long id, UserRequest request) {
-        User user = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        mapper.updateEntity(request, user);
-        repository.update(user);
-        return mapper.toDto(user);
+    public UserDto update(long id, UserRequest request) {
+        if (repository.findById(id).isPresent()) {
+            return mapper.toDto(repository.save(mapper.toEntity(request)));
+        }
     }
 
-    @Transactional
-    public void delete(Long id) {
+    public void delete(long id) {
         repository.delete(id);
+    }
+
+    public UserDto findByUsername(String username) {
+        return mapper.toDto(repository.findByUsername(username).get());
     }
 }

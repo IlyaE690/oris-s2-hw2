@@ -1,57 +1,29 @@
 package kfu.itis.repository;
 
 import kfu.itis.model.User;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class UserRepository {
+public interface UserRepository extends JpaRepository<User, Long> {
+    User save(User user);
 
-    private final SessionFactory sessionFactory;
+    List<User> findAll();
 
-    public UserRepository(SessionFactory sessionFactory) {
-        this.sessionFactory = sessionFactory;
-    }
+    @Query(value = "delete from User u where u.id = ?1")
+    void delete(long id);
 
-    private Session getCurrentSession() {
-        try {
-            return sessionFactory.getCurrentSession();
-        } catch (Exception e) {
-            return sessionFactory.openSession();
-        }
-    }
+    @Query(value = "select u from User u where u.id = ?1")
+    Optional<User> findById(@Param("id")Long id);
 
-    @Transactional(readOnly = true)
-    public List<User> findAll() {
-        return getCurrentSession()
-                .createQuery("from User", User.class)
-                .list();
-    }
+    @Query(value = "select u from User u where u.username = ?1")
+    Optional<User> findByUsername(String username);
 
-    @Transactional(readOnly = true)
-    public Optional<User> findById(Long id) {
-        return Optional.ofNullable(getCurrentSession().get(User.class, id));
-    }
 
-    @Transactional
-    public void save(User user) {
-        getCurrentSession().persist(user);
-    }
-
-    @Transactional
-    public void update(User user) {
-        getCurrentSession().merge(user);
-    }
-
-    @Transactional
-    public void delete(Long id) {
-        User user = getCurrentSession().get(User.class, id);
-        if (user != null) {
-            getCurrentSession().remove(user);
-        }
-    }
 }

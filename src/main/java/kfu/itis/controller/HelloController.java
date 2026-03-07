@@ -16,6 +16,7 @@ public class HelloController {
     private final HelloService helloService;
     private final UserRepository userRepository;
 
+
     public HelloController(HelloService helloService,  UserRepository userRepository) {
         this.helloService = helloService;
         this.userRepository = userRepository;
@@ -26,10 +27,10 @@ public class HelloController {
         return helloService.sayHello(name);
     }
 
-//    @GetMapping(value = "/users", produces = MediaType.APPLICATION_JSON_VALUE)
-//    public List<User> findAll() {
-//        return userRepository.findAll();
-//    }
+    @GetMapping(value = "/users", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<User> findAll() {
+        return userRepository.findAll();
+    }
 
 
 

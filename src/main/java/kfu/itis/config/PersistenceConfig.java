@@ -2,15 +2,16 @@ package kfu.itis.config;
 
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManagerFactory;
-import org.hibernate.SessionFactory;
 import org.springframework.context.EnvironmentAware;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.orm.hibernate5.HibernateTransactionManager;
 import org.springframework.orm.hibernate5.LocalSessionFactoryBean;
+import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.support.PersistenceAnnotationBeanPostProcessor;
 import org.springframework.orm.jpa.vendor.Database;
@@ -24,6 +25,7 @@ import java.util.Properties;
 @EnableTransactionManagement
 @Configuration
 @PropertySource("classpath:persistence.properties")
+@EnableJpaRepositories("kfu.itis.repository")
 public class PersistenceConfig implements EnvironmentAware {
 
     private Environment environment;
@@ -64,6 +66,15 @@ public class PersistenceConfig implements EnvironmentAware {
 
 
         return entityManagerFactory.getObject();
+    }
+
+    @Bean
+    public PlatformTransactionManager platformTransactionManager(EntityManagerFactory entityManagerFactory) {
+        return new JpaTransactionManager(entityManagerFactory);
+    }
+
+    @Bean PlatformTransactionManager hibernateTransactionManager(EntityManagerFactory entityManagerFactory, LocalSessionFactoryBean localSessionFactoryBean) {
+        return new HibernateTransactionManager(localSessionFactoryBean.getObject());
     }
 
     @Bean
