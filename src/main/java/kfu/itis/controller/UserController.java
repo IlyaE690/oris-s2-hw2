@@ -46,14 +46,14 @@ public class UserController {
         return "form";
     }
 
-    @PostMapping("/{id}")
+    @PutMapping("/{id}")
     public String update(@PathVariable(name = "id") Long id, @ModelAttribute UserRequest request) {
 
         service.update(id, request);
         return "redirect:/users";
     }
 
-    @PostMapping("/{id}/delete")
+    @DeleteMapping("/{id}/delete")
     public String delete(@PathVariable(name = "id") Long id) {
         service.delete(id);
         return "redirect:/users";
