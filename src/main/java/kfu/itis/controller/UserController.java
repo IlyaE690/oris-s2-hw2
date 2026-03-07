@@ -58,4 +58,5 @@ public class UserController {
         service.delete(id);
         return "redirect:/users";
     }
+
 }
