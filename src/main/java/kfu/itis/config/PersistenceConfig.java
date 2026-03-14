@@ -6,12 +6,14 @@ import org.hibernate.SessionFactory;
 import org.springframework.context.EnvironmentAware;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.orm.hibernate5.HibernateTransactionManager;
 import org.springframework.orm.hibernate5.LocalSessionFactoryBean;
+import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.support.PersistenceAnnotationBeanPostProcessor;
 import org.springframework.orm.jpa.vendor.Database;
@@ -41,31 +43,28 @@ public class PersistenceConfig implements EnvironmentAware {
         dataSource.setJdbcUrl(environment.getProperty("spring.datasource.url"));
         dataSource.setUsername(environment.getProperty("spring.datasource.username"));
         dataSource.setPassword(environment.getProperty("spring.datasource.password"));
-
         dataSource.setDriverClassName(environment.getProperty("spring.datasource.driver-class-name"));
         return dataSource;
     }
 
     @Bean
     public HibernateJpaVendorAdapter jpaVendorAdapter() {
-        return new HibernateJpaVendorAdapter();
+        HibernateJpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
+        vendorAdapter.setGenerateDdl(true);
+        vendorAdapter.setDatabase(Database.valueOf(environment.getProperty("spring.database")));
+        vendorAdapter.setShowSql(true);
+        vendorAdapter.setDatabasePlatform(environment.getProperty("spring.datasource.platform"));
+        return vendorAdapter;
     }
 
     @Bean
-    public EntityManagerFactory entityManagerFactory(DataSource dataSource, HibernateJpaVendorAdapter jpaVendorAdapter) {
-        jpaVendorAdapter.setGenerateDdl(true);
-        jpaVendorAdapter.setDatabase(Database.valueOf(environment.getProperty("spring.database")));
-        jpaVendorAdapter.setShowSql(true);
-        jpaVendorAdapter.setDatabasePlatform(environment.getProperty("spring.datasource.platform"));
-
+    public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource dataSource, HibernateJpaVendorAdapter jpaVendorAdapter) {
         LocalContainerEntityManagerFactoryBean entityManagerFactory = new LocalContainerEntityManagerFactoryBean();
         entityManagerFactory.setJpaVendorAdapter(jpaVendorAdapter);
         entityManagerFactory.setPackagesToScan("kfu.itis");
         entityManagerFactory.setDataSource(dataSource);
         entityManagerFactory.afterPropertiesSet();
-
-
-        return entityManagerFactory.getObject();
+        return entityManagerFactory;
     }
 
     @Bean
@@ -73,16 +72,28 @@ public class PersistenceConfig implements EnvironmentAware {
         LocalSessionFactoryBean sessionFactory = new LocalSessionFactoryBean();
         sessionFactory.setDataSource(dataSource);
         sessionFactory.setPackagesToScan("kfu.itis");
+
         Properties hibernateProperties = new Properties();
         hibernateProperties.setProperty("hibernate.dialect", environment.getProperty("hibernate.dialect"));
+        hibernateProperties.setProperty("hibernate.current_session_context_class",
+                "org.springframework.orm.hibernate5.SpringSessionContext");
         sessionFactory.setHibernateProperties(hibernateProperties);
 
         return sessionFactory;
     }
 
     @Bean
-    public PlatformTransactionManager transactionManager(LocalSessionFactoryBean sessionFactory) {
-        HibernateTransactionManager transactionManager = new HibernateTransactionManager(sessionFactory.getObject());
+    @Primary
+    public PlatformTransactionManager transactionManager(LocalContainerEntityManagerFactoryBean entityManagerFactory) {
+        JpaTransactionManager transactionManager = new JpaTransactionManager();
+        transactionManager.setEntityManagerFactory(entityManagerFactory.getObject());
+        return transactionManager;
+    }
+
+    @Bean
+    public PlatformTransactionManager hibernateTransactionManager(LocalSessionFactoryBean sessionFactory) {
+        HibernateTransactionManager transactionManager = new HibernateTransactionManager();
+        transactionManager.setSessionFactory(sessionFactory.getObject());
         return transactionManager;
     }
 

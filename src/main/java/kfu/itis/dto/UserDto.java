@@ -1,18 +1,22 @@
 package kfu.itis.dto;
 
+import kfu.itis.model.Role;
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class UserDto {
     private Long id;
     private String name;
-    private String lastname;
     private String email;
+    private List<Role> roles = new ArrayList<>();
 
     public UserDto() {}
 
-    public UserDto(Long id, String name, String lastname, String email) {
+    public UserDto(Long id, String name, List<Role> roles) {
         this.id = id;
         this.name = name;
-        this.lastname = lastname;
-        this.email = email;
+        this.roles = roles;
     }
 
     public Long getId() { return id; }
@@ -21,9 +25,11 @@ public class UserDto {
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
 
-    public String getLastname() { return lastname; }
-    public void setLastname(String lastname) { this.lastname = lastname; }
+    public List<Role> getRoles() {
+        return roles;
+    }
 
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+    public void setRoles(List<Role> roles) {
+        this.roles = roles;
+    }
 }

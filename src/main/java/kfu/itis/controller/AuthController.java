@@ -5,6 +5,7 @@ import kfu.itis.service.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class AuthController {
@@ -20,7 +21,10 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public String registerUser(User user) {
+    public String registerUser(@RequestParam(name="name") String name, @RequestParam(name="password") String password) {
+        User user = new User();
+        user.setName(name);
+        user.setPassword(password);
         userService.save(user);
         return "redirect:/login";
     }
