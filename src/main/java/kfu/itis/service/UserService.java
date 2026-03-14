@@ -2,57 +2,100 @@ package kfu.itis.service;
 
 import kfu.itis.dto.UserDto;
 import kfu.itis.dto.UserRequest;
-import kfu.itis.mapper.UserMapper;
+import kfu.itis.model.Role;
 import kfu.itis.model.User;
+import kfu.itis.repository.RoleRepository;
 import kfu.itis.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
-@Transactional(readOnly = true)
 public class UserService {
 
-    private final UserRepository repository;
-    private final UserMapper mapper;
+    private final UserRepository userRepositoryJpa;
+    private final PasswordEncoder passwordEncoder;
+    private final RoleRepository roleRepository;
 
-    public UserService(UserRepository repository, UserMapper mapper) {
-        this.repository = repository;
-        this.mapper = mapper;
+    public UserService(
+                           UserRepository userRepositoryJpa,
+                           PasswordEncoder passwordEncoder,
+                           RoleRepository roleRepository) {
+        this.userRepositoryJpa = userRepositoryJpa;
+        this.passwordEncoder = passwordEncoder;
+        this.roleRepository = roleRepository;
     }
 
-    public List<UserDto> getAll() {
-        return repository.findAll().stream()
-                .map(mapper::toDto)
+    @Transactional(readOnly = true)
+    public List<UserDto> findAll() {
+        List<User> usersJpa = userRepositoryJpa.findAll();
+
+        return usersJpa.stream()
+                .map(user -> new UserDto(
+                        user.getId(),
+                        user.getName(),
+                        user.getLastname(),
+                        user.getEmail()
+                ))
                 .collect(Collectors.toList());
     }
 
-    public UserDto getById(Long id) {
-        return repository.findById(id)
-                .map(mapper::toDto)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-    }
-
     @Transactional
-    public UserDto create(UserRequest request) {
-        User user = mapper.toEntity(request);
-        repository.save(user);
-        return mapper.toDto(user);
-    }
-
-    @Transactional
-    public UserDto update(Long id, UserRequest request) {
-        User user = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        mapper.updateEntity(request, user);
-        repository.update(user);
-        return mapper.toDto(user);
+    public UserDto findById(Long id) {
+        User user = userRepositoryJpa.findById(id).get();
+        return new UserDto(
+                user.getId(),
+                user.getName(),
+                user.getLastname(),
+                user.getEmail()
+        );
     }
 
     @Transactional
     public void delete(Long id) {
-        repository.delete(id);
+        userRepositoryJpa.deleteById(id);
+    }
+
+    @Transactional
+    public UserDto save(User user) {
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+
+        Optional<Role> existingRole = roleRepository.findByName("ROLE_USER");
+        Role userRole;
+
+        if (existingRole.isPresent()) {
+            userRole = existingRole.get();
+        } else {
+            userRole = new Role();
+            userRole.setName("ROLE_USER");
+            userRole = roleRepository.save(userRole);
+        }
+
+        user.setRoles(List.of(userRole));
+
+        User savedUser = userRepositoryJpa.saveAndFlush(user);
+
+        return new UserDto(
+                savedUser.getId(),
+                savedUser.getName(),
+                savedUser.getLastname(),
+                savedUser.getEmail()
+        );
+    }
+
+    @Transactional
+    public UserDto update(User user) {
+        User user1 = userRepositoryJpa.save(user);
+        return new UserDto(
+                user1.getId(),
+                user1.getName(),
+                user1.getLastname(),
+                user1.getEmail()
+        );
     }
 }

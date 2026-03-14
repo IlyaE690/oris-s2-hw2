@@ -7,6 +7,11 @@ public class UserRequest {
     public UserRequest() {
     }
 
+    public UserRequest(String username, String password) {
+        this.username = username;
+        this.password = password;
+    }
+
     public String getUsername() {
         return username;
     }
