@@ -20,7 +20,7 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Optional<User> user = userRepository.findByUsername(username);
+        Optional<User> user = userRepository.findByName(username);
         return user
                 .map(CustomUserDetails::new)
                 .orElseThrow(() -> new UsernameNotFoundException(username));
