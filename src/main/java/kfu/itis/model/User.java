@@ -25,6 +25,9 @@ public class User {
     )
     private List<Role> roles;
 
+    @OneToMany(mappedBy = "author")
+    private List<Note> notes;
+
     public User() {
     }
 
@@ -58,5 +61,13 @@ public class User {
 
     public void setRoles(List<Role> roles) {
         this.roles = roles;
+    }
+
+    public List<Note> getNotes() {
+        return notes;
+    }
+
+    public void setNotes(List<Note> notes) {
+        this.notes = notes;
     }
 }
