@@ -2,7 +2,7 @@ package kfu.itis.controller;
 
 import kfu.itis.model.Note;
 import kfu.itis.model.User;
-import kfu.itis.service.CustomUserDetails;
+import kfu.itis.service.security.CustomUserDetails;
 import kfu.itis.service.NoteService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;

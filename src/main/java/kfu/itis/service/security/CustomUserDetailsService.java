@@ -1,4 +1,4 @@
-package kfu.itis.service;
+package kfu.itis.service.security;
 
 import kfu.itis.model.User;
 import kfu.itis.repository.UserRepository;

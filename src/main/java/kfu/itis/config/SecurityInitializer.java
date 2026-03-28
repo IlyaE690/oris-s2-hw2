@@ -1,6 +1,6 @@
-package kfu.itis.config;
-
-import org.springframework.security.web.context.AbstractSecurityWebApplicationInitializer;
-
-public class SecurityInitializer extends AbstractSecurityWebApplicationInitializer {
-}
+//package kfu.itis.config;
+//
+//import org.springframework.security.web.context.AbstractSecurityWebApplicationInitializer;
+//
+//public class SecurityInitializer extends AbstractSecurityWebApplicationInitializer {
+//}
