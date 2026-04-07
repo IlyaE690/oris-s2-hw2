@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="2026-04-04--01-init-users-table" author="Ilya">
+        <createSequence sequenceName="users_id_seq" startValue="1" incrementBy="1"/>
+        <createTable tableName="users" remarks="users Table">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="login" type="VARCHAR(50)" remarks="User Login">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(50)" remarks="Email address">
+                <constraints nullable="false"/>
+            </column>
+            <column name="password" type="VARCHAR(50)" remarks="Password hash">
+                <constraints nullable="false"/>
+            </column>
+            <column name="first_name" type="VARCHAR(50)" remarks="First name">
+                <constraints nullable="true"/>
+            </column>
+            <column name="last_name" type="VARCHAR(50)" remarks="Last name">
+                <constraints nullable="true"/>
+            </column>
+            <column name="role" type="VARCHAR(20)" defaultValue="USER" remarks="User role">
+                <constraints nullable="true"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP" remarks="Creation timestamp">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+        <addDefaultValue tableName="users" columnName="id" defaultValueSequenceNext="users_id_seq"/>
+
+    </changeSet>
+</databaseChangeLog>
