@@ -41,7 +41,7 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public List<UserDto> findAll() {
+    public List<UserDto> getUsers() {
         List<User> usersJpa = userRepository.findAll();
         return usersJpa.stream()
                 .map(user -> new UserDto(

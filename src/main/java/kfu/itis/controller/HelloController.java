@@ -11,11 +11,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class HelloController {
 
     private final HelloService helloService;
-    private final UserService userService;
 
-    public HelloController(HelloService helloService,  UserService userService) {
+
+    public HelloController(HelloService helloService) {
         this.helloService = helloService;
-        this.userService = userService;
     }
 
     @GetMapping("/hello")

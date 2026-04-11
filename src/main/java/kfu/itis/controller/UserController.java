@@ -1,10 +1,14 @@
 package kfu.itis.controller;
 
 import kfu.itis.dto.CreateUserDto;
+import kfu.itis.dto.UserDto;
+import kfu.itis.model.User;
 import kfu.itis.service.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
 
 @Controller
 public class UserController {
@@ -56,5 +60,11 @@ public class UserController {
                     "Неверный код подтверждения или аккаунт уже подтвержден");
             return "redirect:/register";
         }
+    }
+
+    @ResponseBody
+    @GetMapping("/users")
+    public List<UserDto> getUsers() {
+        return userService.getUsers();
     }
 }
