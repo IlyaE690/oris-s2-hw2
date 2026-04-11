@@ -64,6 +64,9 @@ public class UserServiceTest {
 
         userRole = new Role("ROLE_USER");
 
+    }
+
+    private void setupMailStubs() {
         when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
         when(mailProperties.from()).thenReturn("noreply@example.com");
         when(mailProperties.sender()).thenReturn("Test App");
@@ -139,6 +142,7 @@ public class UserServiceTest {
 
     @Test
     public void createUser_SavesUserWithVerificationCode() {
+        setupMailStubs();
         given(passwordEncoder.encode(anyString())).willReturn("encodedPassword");
 
         CreateUserDto createUserDto = new CreateUserDto("testuser", "password", "test@example.com");

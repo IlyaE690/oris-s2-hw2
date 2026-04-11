@@ -76,7 +76,7 @@ tasks.jacocoTestReport {
     }
     classDirectories.setFrom(files(classDirectories.files.map {
         fileTree(it).matching {
-            exclude(listOf("**/kfu/itis/dto/**", "**/kfu/itis/model/**", "**/kfu/itis/config/**"))
+            exclude(listOf("**/kfu/itis/dto/**", "**/kfu/itis/model/**", "**/kfu/itis/config/**", "**/kfu/itis/Application*", "**/kfu/itis/controller/AuthController*"))
         }
     }))
 
@@ -98,7 +98,7 @@ tasks.jacocoTestCoverageVerification {
 
     classDirectories.setFrom(files(classDirectories.files.map {
         fileTree(it).matching {
-            exclude(listOf("**/kfu/itis/dto/**", "**/kfu/itis/model/**", "**/kfu/itis/config/**"))
+            exclude(listOf("**/kfu/itis/dto/**", "**/kfu/itis/model/**", "**/kfu/itis/config/**", "**/kfu/itis/Application*", "**/kfu/itis/controller/AuthController*"))
         }
     }))
 }

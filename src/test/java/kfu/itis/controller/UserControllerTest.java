@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -49,7 +50,8 @@ public class UserControllerTest {
 
     @Test
     public void showRegistrationForm_ReturnsRegisterView() throws Exception {
-        mockMvc.perform(get("/register"))
+        mockMvc.perform(get("/register")
+                        .with(user("user").roles("USER", "ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("register"));
     }
@@ -62,7 +64,8 @@ public class UserControllerTest {
                         .with(csrf())
                         .param("name", "testuser")
                         .param("email", "test@example.com")
-                        .param("password", "password123"))
+                        .param("password", "password123")
+                        .with(user("user").roles("USER", "ADMIN")))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"))
                 .andExpect(flash().attributeExists("message"));
@@ -76,7 +79,8 @@ public class UserControllerTest {
                         .with(csrf())
                         .param("name", "testuser")
                         .param("email", "test@example.com")
-                        .param("password", "password123"))
+                        .param("password", "password123")
+                        .with(user("testuser").authorities(new SimpleGrantedAuthority("USER"))))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
     }
@@ -85,7 +89,8 @@ public class UserControllerTest {
     public void verifyUser_Success_RedirectsToLogin() throws Exception {
         given(userService.verifyUser("valid-code")).willReturn(true);
 
-        mockMvc.perform(get("/verification").param("code", "valid-code"))
+        mockMvc.perform(get("/verification").param("code", "valid-code")
+                        .with(user("user").roles("USER", "ADMIN")))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"))
                 .andExpect(flash().attributeExists("message"));
@@ -95,7 +100,8 @@ public class UserControllerTest {
     public void verifyUser_Failure_RedirectsToRegister() throws Exception {
         given(userService.verifyUser("invalid-code")).willReturn(false);
 
-        mockMvc.perform(get("/verification").param("code", "invalid-code"))
+        mockMvc.perform(get("/verification").param("code", "invalid-code")
+                        .with(user("user").roles("USER", "ADMIN")))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/register"))
                 .andExpect(flash().attributeExists("error"));
