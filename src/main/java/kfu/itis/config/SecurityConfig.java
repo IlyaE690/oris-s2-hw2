@@ -19,6 +19,9 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authorizeRequests -> authorizeRequests
                         .requestMatchers("/").permitAll()
+                        .requestMatchers("/index").permitAll()
+                        .requestMatchers("/metrics/success-failure").permitAll()
+                        .requestMatchers("/metrics/benchmark/**").permitAll()
                         .requestMatchers("/login").permitAll()
                         .requestMatchers("/register").permitAll()
                         .requestMatchers("/verification").permitAll()
