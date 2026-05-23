@@ -1,7 +1,7 @@
 package kfu.itis.model;
 
 import jakarta.persistence.*;
-import java.util.ArrayList;
+
 import java.util.List;
 
 @Entity
@@ -37,70 +37,44 @@ public class User {
     @OneToMany(mappedBy = "author")
     private List<Note> notes;
 
-    public User() {
-    }
+    @OneToMany(mappedBy = "author")
+    private List<ChatMessage> chatMessages;
 
-    public Long getId() {
-        return id;
-    }
+    public User() {}
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public Long getId() { return id; }
 
-    public String getName() {
-        return name;
-    }
+    public void setId(Long id) { this.id = id; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
+    public String getName() { return name; }
 
-    public String getPassword() {
-        return password;
-    }
+    public void setName(String name) { this.name = name; }
 
-    public void setPassword(String password) {
-        this.password = password;
-    }
+    public String getPassword() { return password; }
 
-    public List<Role> getRoles() {
-        return roles;
-    }
+    public void setPassword(String password) { this.password = password; }
 
-    public void setRoles(List<Role> roles) {
-        this.roles = roles;
-    }
+    public List<Role> getRoles() { return roles; }
 
-    public List<Note> getNotes() {
-        return notes;
-    }
+    public void setRoles(List<Role> roles) { this.roles = roles; }
 
-    public void setNotes(List<Note> notes) {
-        this.notes = notes;
-    }
+    public List<Note> getNotes() { return notes; }
 
-    public String getEmail() {
-        return email;
-    }
+    public void setNotes(List<Note> notes) { this.notes = notes; }
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
+    public String getEmail() { return email; }
 
-    public String getVerificationCode() {
-        return verificationCode;
-    }
+    public void setEmail(String email) { this.email = email; }
 
-    public void setVerificationCode(String verificationCode) {
-        this.verificationCode = verificationCode;
-    }
+    public String getVerificationCode() { return verificationCode; }
 
-    public boolean isVerified() {
-        return verified;
-    }
+    public void setVerificationCode(String verificationCode) { this.verificationCode = verificationCode; }
 
-    public void setVerified(boolean verified) {
-        this.verified = verified;
-    }
+    public boolean isVerified() { return verified; }
+
+    public void setVerified(boolean verified) { this.verified = verified; }
+
+    public List<ChatMessage> getChatMessages() { return chatMessages; }
+
+    public void setChatMessages(List<ChatMessage> chatMessages) { this.chatMessages = chatMessages; }
 }

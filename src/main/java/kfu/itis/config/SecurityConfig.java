@@ -26,7 +26,9 @@ public class SecurityConfig {
                         .requestMatchers("/register").permitAll()
                         .requestMatchers("/verification").permitAll()
                         .requestMatchers("/notes/public").permitAll()
+                        .requestMatchers("/chat/public").permitAll()
                         .requestMatchers("/notes/**").hasRole("USER")
+                        .requestMatchers("/chat/**", "/ws/**").hasRole("USER")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/hello").permitAll()
                         .requestMatchers("/error/**").permitAll()
@@ -42,4 +44,5 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+
 }
